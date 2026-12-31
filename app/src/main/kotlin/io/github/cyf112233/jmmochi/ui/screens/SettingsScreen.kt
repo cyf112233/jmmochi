@@ -1,4 +1,4 @@
-package io.github.cyf112233.ui.screens
+package io.github.cyf112233.jmmochi.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,11 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.cyf112233.JmApp
-import io.github.cyf112233.data.AppThemeMode
-import io.github.cyf112233.ui.InfoRow
-import io.github.cyf112233.ui.LinearProgressBar
-import io.github.cyf112233.ui.MutedHint
+import io.github.cyf112233.jmmochi.JmApp
+import io.github.cyf112233.jmmochi.data.AppThemeMode
+import io.github.cyf112233.jmmochi.ui.InfoRow
+import io.github.cyf112233.jmmochi.ui.LinearProgressBar
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import ui.feice.mochi.basic.MochiActivityIndicator
@@ -50,16 +49,10 @@ fun SettingsScreen(app: JmApp) {
 
     MochiLazyCompactTitleScaffold(
         title = "设置",
-        subtitle = "外观与 jmcomic",
     ) {
         mochiListSection(
             key = "appearance",
             header = "外观",
-            footer = if (dynamicColor) {
-                "已开启动态取色：Android 12+ 使用系统标准壁纸取色（Monet），低版本自动回退到 Mochi 默认配色。"
-            } else {
-                "已关闭动态取色：界面使用 Mochi 的 iOS 风格（分组列表、材质与排版）。"
-            },
         ) {
             row(key = "dynamic_color") {
                 MochiListRow(
@@ -101,8 +94,7 @@ fun SettingsScreen(app: JmApp) {
 
         mochiListSection(
             key = "jmcomic",
-            header = "jmcomic 库",
-            footer = "仅更新 jmcomic 纯 Python 包：从 PyPI（失败时回退镜像）下载 wheel 并解压到应用私有目录，加载失败会自动回滚。Pillow、pycryptodome、PyYAML 等依赖随 APK 打包，不在此处更新。",
+            header = "更新",
         ) {
             row(key = "current_version") {
                 MochiListRow(
@@ -157,7 +149,7 @@ fun SettingsScreen(app: JmApp) {
                             ) {
                                 MochiActivityIndicator(size = 16.dp)
                                 Text(
-                                    text = "正在检查 PyPI 上的最新版本…",
+                                    text = "正在检查更新…",
                                     style = MochiTheme.textStyles.footnote,
                                     color = MochiTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -186,9 +178,6 @@ fun SettingsScreen(app: JmApp) {
                                 style = MochiTheme.textStyles.footnote.copy(fontWeight = FontWeight.Medium),
                                 color = MochiTheme.colorScheme.primary,
                             )
-                        }
-                        else -> {
-                            MutedHint("检查 PyPI 上是否有新版 jmcomic，可直接在应用内下载、安装并热重载。")
                         }
                     }
 
@@ -222,12 +211,6 @@ fun SettingsScreen(app: JmApp) {
         ) {
             row(key = "app_version") {
                 InfoRow(label = "应用版本", value = appVersion)
-            }
-            row(key = "python_backend") {
-                InfoRow(label = "漫画获取", value = "jmcomic · Python 3.11")
-            }
-            row(key = "ui_kit") {
-                InfoRow(label = "界面框架", value = "mochi-compose")
             }
         }
 

@@ -1,4 +1,4 @@
-package io.github.cyf112233.ui.screens
+package io.github.cyf112233.jmmochi.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,14 +21,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.cyf112233.JmApp
-import io.github.cyf112233.data.DownloadProgress
-import io.github.cyf112233.data.DownloadRecord
-import io.github.cyf112233.ui.CoverImage
-import io.github.cyf112233.ui.EmptyBox
-import io.github.cyf112233.ui.GroupedCard
-import io.github.cyf112233.ui.LinearProgressBar
-import io.github.cyf112233.ui.MutedHint
+import io.github.cyf112233.jmmochi.JmApp
+import io.github.cyf112233.jmmochi.data.DownloadProgress
+import io.github.cyf112233.jmmochi.data.DownloadRecord
+import io.github.cyf112233.jmmochi.ui.CoverImage
+import io.github.cyf112233.jmmochi.ui.EmptyBox
+import io.github.cyf112233.jmmochi.ui.GroupedCard
+import io.github.cyf112233.jmmochi.ui.LinearProgressBar
+import io.github.cyf112233.jmmochi.ui.MutedHint
 import kotlinx.collections.immutable.persistentListOf
 import ui.feice.mochi.basic.MochiBarIconButton
 import ui.feice.mochi.basic.MochiButton
@@ -66,7 +66,6 @@ fun DownloadsScreen(
 
     MochiLazyCompactTitleScaffold(
         title = "下载",
-        subtitle = "本地漫画库 · 离线阅读",
     ) {
         if (activeProgress.isNotEmpty()) {
             item(key = "progress_header") {

@@ -26,7 +26,7 @@
 ```
 app/src/main/
 ├── python/jm_bridge.py          # 唯一 Python 边界：封装 jmcomic 调用，返回 JSON
-└── kotlin/io/github/cyf112233/
+└── kotlin/io/github/cyf112233/jmmochi/
     ├── JmApp.kt                 # Application：启动 Chaquopy，组装各管理器
     ├── MainActivity.kt          # 单 Activity + Compose
     ├── data/
@@ -104,5 +104,5 @@ app/src/main/
 - 默认仅支持 `arm64-v8a` 设备（x86_64 需在 `abiFilters` 中手动开启并重新构建）。
 - 运行时更新可替换 `jmcomic` 与纯 Python 依赖 `commonx`；若新版本引入新的原生依赖或要求更高
   Python 版本，需要重新构建 APK。
-- 离线下载保存在应用外部私有目录 `Android/data/io.github.cyf112233/files/Pictures/JMComic/`，
+- 离线下载保存在应用外部私有目录 `Android/data/io.github.cyf112233.jmmochi/files/Pictures/JMComic/`，
   卸载应用会一并删除。

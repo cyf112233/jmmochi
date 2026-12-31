@@ -1,4 +1,4 @@
-package io.github.cyf112233.ui.screens
+package io.github.cyf112233.jmmochi.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -42,14 +42,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
 import coil3.compose.AsyncImage
-import io.github.cyf112233.JmApp
-import io.github.cyf112233.data.DownloadRecord
-import io.github.cyf112233.data.JmRepository
-import io.github.cyf112233.data.PageImage
-import io.github.cyf112233.data.PhotoDetail
-import io.github.cyf112233.data.toPhotoDetail
-import io.github.cyf112233.ui.JmBackButton
+import io.github.cyf112233.jmmochi.JmApp
+import io.github.cyf112233.jmmochi.data.DownloadRecord
+import io.github.cyf112233.jmmochi.data.JmRepository
+import io.github.cyf112233.jmmochi.data.PageImage
+import io.github.cyf112233.jmmochi.data.PhotoDetail
+import io.github.cyf112233.jmmochi.data.toPhotoDetail
+import io.github.cyf112233.jmmochi.ui.JmBackButton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import ui.feice.mochi.basic.MochiActivityIndicator
@@ -115,6 +117,7 @@ fun ReaderScreen(
     var loading by remember { mutableStateOf(true) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var reloadKey by remember { mutableIntStateOf(0) }
+    val readingProgress by app.settings.readingProgress.collectAsStateWithLifecycle()
 
     LaunchedEffect(currentPhotoId, reloadKey, offlineRecord) {
         loading = true
@@ -128,6 +131,7 @@ fun ReaderScreen(
                 .onSuccess { photo = it }
                 .onFailure { loadError = it.message ?: "加载章节失败" }
         }
+        if (photo != null) app.settings.setLastReadChapter(albumId, currentPhotoId)
         loading = false
     }
 
@@ -165,8 +169,25 @@ fun ReaderScreen(
                     ReaderPageLoader(scope, app.repository, current, pageStates)
                 }
                 val listState = rememberLazyListState()
-                val firstVisible by remember {
+                val firstVisible by remember(current.id, current.pageCount) {
                     derivedStateOf { listState.firstVisibleItemIndex.coerceIn(0, (current.pageCount - 1).coerceAtLeast(0)) }
+                }
+                LaunchedEffect(current.id) {
+                    val saved = readingProgress[albumId]
+                    val target = if (
+                        saved != null && saved.chapterId == current.id && saved.page in 0 until current.pageCount
+                    ) {
+                        saved.page
+                    } else {
+                        0
+                    }
+                    if (target > 0 || listState.firstVisibleItemIndex != 0) {
+                        listState.scrollToItem(target)
+                    }
+                }
+                LaunchedEffect(currentPhotoId, firstVisible) {
+                    delay(400)
+                    app.settings.setReadingPage(albumId, currentPhotoId, firstVisible)
                 }
                 val chapters = current.chapters
                 val chapterIndex = chapters.indexOfFirst { it.id == current.id }.let { if (it >= 0) it else current.index }

@@ -1,12 +1,12 @@
-package io.github.cyf112233
+package io.github.cyf112233.jmmochi
 
 import android.app.Application
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
-import io.github.cyf112233.data.DownloadManager
-import io.github.cyf112233.data.JmRepository
-import io.github.cyf112233.data.JmUpdateManager
-import io.github.cyf112233.data.SettingsStore
+import io.github.cyf112233.jmmochi.data.DownloadManager
+import io.github.cyf112233.jmmochi.data.JmRepository
+import io.github.cyf112233.jmmochi.data.JmUpdateManager
+import io.github.cyf112233.jmmochi.data.SettingsStore
 
 class JmApp : Application() {
     lateinit var settings: SettingsStore

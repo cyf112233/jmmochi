@@ -1,2 +1,2 @@
--keep class io.github.cyf112233.** { *; }
+-keep class io.github.cyf112233.jmmochi.** { *; }
 -keep class com.chaquo.python.** { *; }

@@ -1,4 +1,4 @@
-package io.github.cyf112233.data
+package io.github.cyf112233.jmmochi.data
 
 import kotlinx.serialization.Serializable
 

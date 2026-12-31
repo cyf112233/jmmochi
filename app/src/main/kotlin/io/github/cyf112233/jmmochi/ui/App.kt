@@ -1,4 +1,4 @@
-package io.github.cyf112233.ui
+package io.github.cyf112233.jmmochi.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
@@ -6,14 +6,14 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import io.github.cyf112233.JmApp
-import io.github.cyf112233.data.DownloadRecord
-import io.github.cyf112233.ui.screens.AlbumScreen
-import io.github.cyf112233.ui.screens.DownloadsScreen
-import io.github.cyf112233.ui.screens.HomeScreen
-import io.github.cyf112233.ui.screens.ReaderScreen
-import io.github.cyf112233.ui.screens.SearchScreen
-import io.github.cyf112233.ui.screens.SettingsScreen
+import io.github.cyf112233.jmmochi.JmApp
+import io.github.cyf112233.jmmochi.data.DownloadRecord
+import io.github.cyf112233.jmmochi.ui.screens.AlbumScreen
+import io.github.cyf112233.jmmochi.ui.screens.DownloadsScreen
+import io.github.cyf112233.jmmochi.ui.screens.HomeScreen
+import io.github.cyf112233.jmmochi.ui.screens.ReaderScreen
+import io.github.cyf112233.jmmochi.ui.screens.SearchScreen
+import io.github.cyf112233.jmmochi.ui.screens.SettingsScreen
 import kotlinx.collections.immutable.persistentListOf
 import ui.feice.mochi.basic.MochiTabItem
 import ui.feice.mochi.icons.MochiLucideIcon

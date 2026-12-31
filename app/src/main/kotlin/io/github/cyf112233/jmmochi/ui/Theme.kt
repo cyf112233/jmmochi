@@ -1,4 +1,4 @@
-package io.github.cyf112233.ui
+package io.github.cyf112233.jmmochi.ui
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -9,8 +9,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.cyf112233.data.AppThemeMode
-import io.github.cyf112233.data.SettingsStore
+import io.github.cyf112233.jmmochi.data.AppThemeMode
+import io.github.cyf112233.jmmochi.data.SettingsStore
 import ui.feice.mochi.ios.MochiIosTheme
 import ui.feice.mochi.theme.ColorSchemeMode
 import ui.feice.mochi.theme.MochiTheme

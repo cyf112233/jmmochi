@@ -1,4 +1,4 @@
-package io.github.cyf112233.data
+package io.github.cyf112233.jmmochi.data
 
 import android.content.Context
 import kotlinx.coroutines.CancellationException
@@ -69,16 +69,24 @@ class DownloadManager(
 
     fun isDownloading(albumId: String): Boolean = jobs.containsKey(albumId)
 
-    fun download(albumId: String, titleHint: String = "") {
+    fun download(albumId: String, titleHint: String = "", chapterIds: List<String>? = null) {
         val initialTitle = titleHint.ifBlank { "作品 $albumId" }
+        val requestedIds = chapterIds?.toSet()
         lateinit var job: Job
         job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 ensureActive()
                 val album = repo.album(albumId)
                 ensureActive()
-                val chapterCount = album.chapters.size
-                var estimatedTotal = album.pageCount.coerceAtLeast(0)
+                val chapters = if (requestedIds == null) {
+                    album.chapters
+                } else {
+                    album.chapters.filter { it.id in requestedIds }
+                }
+                if (chapters.isEmpty()) throw IllegalStateException("没有可下载的章节")
+                val chapterCount = chapters.size
+                val fullSelection = chapterCount == album.chapters.size
+                var estimatedTotal = if (fullSelection) album.pageCount.coerceAtLeast(0) else 0
                 updateIfCurrent(albumId, job) {
                     it + (albumId to DownloadProgress(
                         albumId = albumId,
@@ -94,13 +102,13 @@ class DownloadManager(
                 val done = AtomicInteger(0)
                 val downloadedChapters = mutableListOf<DownloadedChapter>()
                 var discoveredPages = 0
-                for ((photoIndex, chapter) in album.chapters.withIndex()) {
+                for ((photoIndex, chapter) in chapters.withIndex()) {
                     ensureActive()
                     val photo = repo.photo(chapter.id)
                     downloadedChapters += DownloadedChapter(
                         id = photo.id,
-                        title = photo.title.ifBlank { chapter.title.ifBlank { "第 ${photoIndex + 1} 话" } },
-                        index = photoIndex,
+                        title = photo.title.ifBlank { chapter.title.ifBlank { "第 ${chapter.index + 1} 话" } },
+                        index = chapter.index,
                         pageCount = photo.pageCount,
                     )
                     discoveredPages += photo.pageCount
@@ -135,12 +143,21 @@ class DownloadManager(
                     }
                 }
 
-                val totalPages = discoveredPages
+                val merged = LinkedHashMap<String, DownloadedChapter>()
+                _records.value.firstOrNull { it.albumId == albumId }?.chapters?.forEach { merged[it.id] = it }
+                downloadedChapters.forEach { merged[it.id] = it }
+                val orderedChapters = buildList {
+                    album.chapters.forEach { chapter ->
+                        merged[chapter.id]?.let { add(it.copy(index = chapter.index)) }
+                    }
+                    merged.values.filter { entry -> album.chapters.none { it.id == entry.id } }.forEach { add(it) }
+                }
+                val totalPages = orderedChapters.sumOf { it.pageCount }
                 val record = DownloadRecord(
                     albumId = albumId,
                     title = album.title.ifBlank { initialTitle },
                     author = album.author,
-                    chapters = downloadedChapters,
+                    chapters = orderedChapters,
                     totalPages = totalPages,
                     savedAt = System.currentTimeMillis(),
                 )
@@ -157,7 +174,8 @@ class DownloadManager(
                         finished = true,
                     ))
                 }
-                launch {
+                jobs.remove(albumId, job)
+                scope.launch {
                     delay(2600)
                     _progress.update { map ->
                         val current = map[albumId]

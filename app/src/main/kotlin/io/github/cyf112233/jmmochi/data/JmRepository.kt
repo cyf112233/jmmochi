@@ -1,4 +1,4 @@
-package io.github.cyf112233.data
+package io.github.cyf112233.jmmochi.data
 
 import android.content.Context
 import android.os.Environment
@@ -74,10 +74,10 @@ class JmRepository(
         val response = try {
             json.decodeFromString(BridgeResponse.serializer(deserializer), raw)
         } catch (t: Throwable) {
-            throw JmException("无法解析 Python 返回：${raw.take(200)}", t)
+            throw JmException("无法解析返回数据：${raw.take(200)}", t)
         }
-        if (!response.ok) throw JmException(response.error ?: "jmcomic 请求失败")
-        response.data ?: throw JmException("jmcomic 返回了空数据")
+        if (!response.ok) throw JmException(response.error ?: "请求失败")
+        response.data ?: throw JmException("返回了空数据")
     }
 
     suspend fun currentVersion(): BridgeVersion = call("version", deserializer = BridgeVersion.serializer())

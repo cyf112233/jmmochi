@@ -8,13 +8,13 @@ plugins {
 }
 
 android {
-    namespace = "io.github.cyf112233"
+    namespace = "io.github.cyf112233.jmmochi"
     compileSdk = 37
     compileSdkMinor = 1
     buildToolsVersion = "37.0.0"
 
     defaultConfig {
-        applicationId = "io.github.cyf112233"
+        applicationId = "io.github.cyf112233.jmmochi"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
@@ -38,10 +38,8 @@ android {
 
     buildTypes {
         release {
-            // R8 minification needs much more RAM than this build environment has
-            // (it thrashes swap for 10+ minutes); enable on a larger machine if desired.
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

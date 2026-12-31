@@ -1,11 +1,11 @@
-package io.github.cyf112233.ui
+package io.github.cyf112233.jmmochi.ui
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import io.github.cyf112233.JmApp
-import io.github.cyf112233.data.AlbumSummary
-import io.github.cyf112233.data.PageResult
+import io.github.cyf112233.jmmochi.JmApp
+import io.github.cyf112233.jmmochi.data.AlbumSummary
+import io.github.cyf112233.jmmochi.data.PageResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

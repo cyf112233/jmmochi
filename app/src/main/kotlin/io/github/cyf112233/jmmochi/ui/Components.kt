@@ -1,4 +1,4 @@
-package io.github.cyf112233.ui
+package io.github.cyf112233.jmmochi.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,7 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import io.github.cyf112233.data.AlbumSummary
+import io.github.cyf112233.jmmochi.data.AlbumSummary
 import ui.feice.mochi.basic.MochiActivityIndicator
 import ui.feice.mochi.basic.MochiBarIconButton
 import ui.feice.mochi.basic.MochiButton

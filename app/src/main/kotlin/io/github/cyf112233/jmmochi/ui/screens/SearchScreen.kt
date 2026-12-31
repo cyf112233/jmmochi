@@ -1,4 +1,4 @@
-package io.github.cyf112233.ui.screens
+package io.github.cyf112233.jmmochi.ui.screens
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -13,12 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import io.github.cyf112233.ui.AppUiState
-import io.github.cyf112233.ui.EmptyBox
-import io.github.cyf112233.ui.ErrorBox
-import io.github.cyf112233.ui.LoadMoreFooter
-import io.github.cyf112233.ui.LoadingBox
-import io.github.cyf112233.ui.albumGrid
+import io.github.cyf112233.jmmochi.ui.AppUiState
+import io.github.cyf112233.jmmochi.ui.EmptyBox
+import io.github.cyf112233.jmmochi.ui.ErrorBox
+import io.github.cyf112233.jmmochi.ui.LoadMoreFooter
+import io.github.cyf112233.jmmochi.ui.LoadingBox
+import io.github.cyf112233.jmmochi.ui.albumGrid
 import ui.feice.mochi.basic.MochiChip
 import ui.feice.mochi.basic.MochiIconButton
 import ui.feice.mochi.basic.MochiTextField

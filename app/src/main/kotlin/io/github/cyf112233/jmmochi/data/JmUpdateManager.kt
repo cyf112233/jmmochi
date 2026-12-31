@@ -1,4 +1,4 @@
-package io.github.cyf112233.data
+package io.github.cyf112233.jmmochi.data
 
 import android.content.Context
 import kotlinx.coroutines.CoroutineScope
@@ -140,7 +140,6 @@ class JmUpdateManager(
             val oldSite = settings.activeJmcomicSiteDir()
             val staging = File(appContext.filesDir, "python_site/${release.version}.staging")
             val target = settings.jmcomicSiteDirFor(release.version)
-            var depVersion: String? = null
             var depError: String? = null
             try {
                 val wheel = downloadWheel("jmcomic", release) { fraction ->
@@ -153,7 +152,7 @@ class JmUpdateManager(
 
                 // Update the pure-Python commonx dependency alongside jmcomic.
                 try {
-                    _state.update { it.copy(progress = 0.62f, message = "正在下载依赖 commonx…") }
+                    _state.update { it.copy(progress = 0.62f, message = "正在下载依赖…") }
                     val dep = fetchLatestRelease("commonx", "commonx")
                     val depWheel = downloadWheel("commonx", dep) { fraction ->
                         _state.update { it.copy(progress = 0.62f + fraction * 0.18f) }
@@ -161,7 +160,6 @@ class JmUpdateManager(
                     verifySha256(depWheel, dep.sha256)
                     extractPackage(depWheel, staging, "common", clearTarget = false)
                     depWheel.delete()
-                    depVersion = dep.version
                 } catch (t: Throwable) {
                     File(staging, "common").deleteRecursively()
                     depError = t.message ?: "未知错误"
@@ -174,7 +172,7 @@ class JmUpdateManager(
                     staging.deleteRecursively()
                 }
 
-                _state.update { it.copy(progress = 0.9f, message = "正在重新加载 jmcomic…") }
+                _state.update { it.copy(progress = 0.9f, message = "正在重新加载…") }
                 val version = try {
                     repo.reload(target.absolutePath)
                 } catch (t: Throwable) {
@@ -194,9 +192,8 @@ class JmUpdateManager(
                         updateAvailable = false,
                         updatedThisSession = true,
                         message = buildString {
-                            append("已更新到 jmcomic ${version.version}")
-                            if (depVersion != null) append(" · commonx $depVersion")
-                            if (depError != null) append("（commonx 更新失败：$depError）")
+                            append("已更新到 ${version.version}")
+                            if (depError != null) append("（依赖更新失败：$depError）")
                         },
                     )
                 }
@@ -243,7 +240,7 @@ class JmUpdateManager(
         try {
             return fetchFromPypiJson(pkg, prefix)
         } catch (t: Throwable) {
-            failures += "PyPI: ${t.message}"
+            failures += t.message ?: "未知错误"
         }
         try {
             return fetchFromMirror(pkg, prefix)
