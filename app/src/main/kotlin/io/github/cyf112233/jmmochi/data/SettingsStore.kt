@@ -53,18 +53,10 @@ class SettingsStore(context: Context) {
         return result
     }
 
-    fun setLastReadChapter(albumId: String, chapterId: String) {
-        if (albumId.isBlank() || chapterId.isBlank()) return
-        if (_readingProgress.value[albumId]?.chapterId == chapterId) return
-        prefs.edit().putString(KEY_READ_PREFIX + albumId, "$chapterId|0").apply()
-        _readingProgress.update { it + (albumId to ReadingProgress(albumId, chapterId, 0)) }
-    }
-
-    fun setReadingPage(albumId: String, chapterId: String, page: Int) {
+    fun setReadingProgress(albumId: String, chapterId: String, page: Int) {
         if (albumId.isBlank() || chapterId.isBlank() || page < 0) return
         val current = _readingProgress.value[albumId]
-        if (current != null && current.chapterId != chapterId) return
-        if (current != null && current.page == page) return
+        if (current != null && current.chapterId == chapterId && current.page == page) return
         prefs.edit().putString(KEY_READ_PREFIX + albumId, "$chapterId|$page").apply()
         _readingProgress.update { it + (albumId to ReadingProgress(albumId, chapterId, page)) }
     }

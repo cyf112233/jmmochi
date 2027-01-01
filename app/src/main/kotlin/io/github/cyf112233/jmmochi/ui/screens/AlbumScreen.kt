@@ -36,18 +36,18 @@ import io.github.cyf112233.jmmochi.ui.LinearProgressBar
 import io.github.cyf112233.jmmochi.ui.LoadingBox
 import io.github.cyf112233.jmmochi.ui.MutedHint
 import io.github.cyf112233.jmmochi.ui.TagPill
+import io.github.cyf112233.jmmochi.ui.rememberAdaptiveColumns
 import ui.feice.mochi.basic.MochiButton
 import ui.feice.mochi.basic.MochiButtonStyle
-import ui.feice.mochi.basic.MochiCheckbox
 import ui.feice.mochi.basic.MochiChip
 import ui.feice.mochi.basic.MochiLazySheetScaffold
 import ui.feice.mochi.basic.MochiSheet
 import ui.feice.mochi.basic.MochiSheetHeader
+import ui.feice.mochi.basic.MochiSheetPresentation
 import ui.feice.mochi.basic.MochiTextField
 import ui.feice.mochi.basic.Text
 import ui.feice.mochi.basic.rememberMochiSheetState
 import ui.feice.mochi.icons.MochiLucideIcon
-import ui.feice.mochi.list.MochiListRow
 import ui.feice.mochi.list.mochiListSection
 import ui.feice.mochi.navigation.MochiLazyCompactTitleScaffold
 import ui.feice.mochi.theme.MochiTheme
@@ -357,9 +357,18 @@ fun AlbumScreen(
 
     if (detail != null) {
         val selectedIds = detail.chapters.map { it.id }.filter { it in selectedChapters }
+        val sheetColumns = rememberAdaptiveColumns(
+            minItemWidth = 64.dp,
+            minColumns = 5,
+            maxColumns = 8,
+            horizontalPadding = 32.dp,
+            spacing = 8.dp,
+        )
         MochiSheet(
             state = catalogSheet,
+            liftCenteredOnIme = true,
             onDismiss = { catalogSheet.hide() },
+            presentation = MochiSheetPresentation.Adaptive,
         ) {
             MochiLazySheetScaffold(
                 header = {
@@ -384,7 +393,7 @@ fun AlbumScreen(
                         )
                     }
                 } else {
-                    items(catalogChapters.chunked(5), key = { row -> row.first().id }) { row ->
+                    items(catalogChapters.chunked(sheetColumns), key = { row -> row.first().id }) { row ->
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -400,7 +409,7 @@ fun AlbumScreen(
                                     modifier = Modifier.weight(1f),
                                 )
                             }
-                            repeat(5 - row.size) { Spacer(Modifier.weight(1f)) }
+                            repeat(sheetColumns - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
@@ -409,7 +418,9 @@ fun AlbumScreen(
 
         MochiSheet(
             state = downloadSheet,
+            liftCenteredOnIme = true,
             onDismiss = { downloadSheet.hide() },
+            presentation = MochiSheetPresentation.Adaptive,
         ) {
             MochiLazySheetScaffold(
                 header = {
@@ -427,14 +438,18 @@ fun AlbumScreen(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             MochiButton(
-                                onClick = { selectedChapters = detail.chapters.map { it.id }.toSet() },
+                                onClick = {
+                                    selectedChapters = selectedChapters + downloadChapters.map { it.id }
+                                },
                                 style = MochiButtonStyle.Tonal,
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Text("全选")
                             }
                             MochiButton(
-                                onClick = { selectedChapters = emptySet() },
+                                onClick = {
+                                    selectedChapters = selectedChapters - downloadChapters.map { it.id }.toSet()
+                                },
                                 style = MochiButtonStyle.Tonal,
                                 modifier = Modifier.weight(1f),
                             ) {
@@ -461,9 +476,13 @@ fun AlbumScreen(
                                 },
                             )
                         }
+                        MutedHint(
+                            text = "已选 ${selectedIds.size} 话 · 带 ✓ 的章节已下载",
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                        )
                     }
                 },
-                verticalArrangement = Arrangement.spacedBy(0.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (downloadChapters.isEmpty()) {
                     item(key = "download_empty") {
@@ -473,28 +492,32 @@ fun AlbumScreen(
                         )
                     }
                 } else {
-                    items(downloadChapters, key = { it.id }) { chapter ->
-                        val checked = chapter.id in selectedChapters
-                        MochiListRow(
-                            title = chapter.title,
-                            subtitle = buildString {
-                                append("第 ${chapter.index + 1} 话")
-                                if (chapter.id in downloadedIds) append(" · 已下载")
-                            },
-                            leading = {
-                                MochiCheckbox(
-                                    checked = checked,
-                                    onCheckedChange = null,
+                    items(downloadChapters.chunked(sheetColumns), key = { row -> row.first().id }) { row ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            row.forEach { chapter ->
+                                val selected = chapter.id in selectedChapters
+                                val downloaded = chapter.id in downloadedIds
+                                MochiChip(
+                                    label = buildString {
+                                        append(chapter.index + 1)
+                                        if (downloaded) append("✓")
+                                    },
+                                    selected = selected,
+                                    onClick = {
+                                        selectedChapters = if (selected) {
+                                            selectedChapters - chapter.id
+                                        } else {
+                                            selectedChapters + chapter.id
+                                        }
+                                    },
+                                    modifier = Modifier.weight(1f),
                                 )
-                            },
-                            onClick = {
-                                selectedChapters = if (checked) {
-                                    selectedChapters - chapter.id
-                                } else {
-                                    selectedChapters + chapter.id
-                                }
-                            },
-                        )
+                            }
+                            repeat(sheetColumns - row.size) { Spacer(Modifier.weight(1f)) }
+                        }
                     }
                 }
             }

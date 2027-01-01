@@ -116,8 +116,10 @@ private fun MainTabs(
             2 -> DownloadsScreen(
                 app = app,
                 onRead = { record ->
-                    val first = record.chapters.firstOrNull()
-                    if (first != null) onOpenDownloaded(record, first.id)
+                    val saved = app.settings.readingProgress.value[record.albumId]?.chapterId
+                        ?.takeIf { id -> record.chapters.any { it.id == id } }
+                    val target = saved ?: record.chapters.firstOrNull()?.id
+                    if (target != null) onOpenDownloaded(record, target)
                 },
             )
             else -> SettingsScreen(app = app)

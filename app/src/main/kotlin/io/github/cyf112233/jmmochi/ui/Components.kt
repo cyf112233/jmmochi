@@ -253,19 +253,36 @@ fun AlbumGridCard(
     }
 }
 
-/** Two-column album card grid, emitted as lazy rows so covers load on demand. */
+/** Number of grid columns that fit the current window width. */
+@Composable
+fun rememberAdaptiveColumns(
+    minItemWidth: Dp,
+    minColumns: Int = 2,
+    maxColumns: Int = 6,
+    horizontalPadding: Dp = 32.dp,
+    spacing: Dp = 12.dp,
+): Int {
+    val available = MochiDefaults.availableWidth()
+    val usable = (available - horizontalPadding).coerceAtLeast(0.dp)
+    val count = ((usable + spacing) / (minItemWidth + spacing)).toInt()
+    return count.coerceIn(minColumns, maxColumns)
+}
+
+/** Adaptive album card grid, emitted as lazy rows so covers load on demand. */
 fun LazyListScope.albumGrid(
     items: List<AlbumSummary>,
     covers: Map<String, String>,
     keyPrefix: String,
+    columns: Int,
     onOpenAlbum: (String) -> Unit,
     onRequestCover: (String) -> Unit,
 ) {
-    val rows = items.chunked(2)
+    val columnCount = columns.coerceAtLeast(1)
+    val rows = items.chunked(columnCount)
     items(rows.size, key = { "$keyPrefix-${rows[it].firstOrNull()?.id ?: it}" }) { rowIndex ->
         val row = rows[rowIndex]
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             row.forEach { album ->
@@ -282,7 +299,7 @@ fun LazyListScope.albumGrid(
                     }
                 }
             }
-            if (row.size == 1) Spacer(Modifier.weight(1f))
+            repeat(columnCount - row.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }

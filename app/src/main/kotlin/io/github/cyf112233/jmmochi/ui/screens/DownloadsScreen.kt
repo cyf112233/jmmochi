@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -19,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.cyf112233.jmmochi.JmApp
@@ -29,6 +32,7 @@ import io.github.cyf112233.jmmochi.ui.EmptyBox
 import io.github.cyf112233.jmmochi.ui.GroupedCard
 import io.github.cyf112233.jmmochi.ui.LinearProgressBar
 import io.github.cyf112233.jmmochi.ui.MutedHint
+import io.github.cyf112233.jmmochi.ui.rememberAdaptiveColumns
 import kotlinx.collections.immutable.persistentListOf
 import ui.feice.mochi.basic.MochiBarIconButton
 import ui.feice.mochi.basic.MochiButton
@@ -39,6 +43,7 @@ import ui.feice.mochi.basic.MochiDialogActionRole
 import ui.feice.mochi.basic.Text
 import ui.feice.mochi.icons.MochiLucideIcon
 import ui.feice.mochi.navigation.MochiLazyCompactTitleScaffold
+import ui.feice.mochi.theme.LocalMochiContentMaxWidth
 import ui.feice.mochi.theme.MochiTheme
 
 @Composable
@@ -63,7 +68,16 @@ fun DownloadsScreen(
     val activeProgress = progressMap.values
         .filter { it.albumId !in records.map { record -> record.albumId } && (it.active || it.error != null) }
         .sortedBy { it.title }
+    val columns = rememberAdaptiveColumns(
+        minItemWidth = 340.dp,
+        minColumns = 1,
+        maxColumns = 4,
+        horizontalPadding = 32.dp,
+        spacing = 12.dp,
+    )
+    val sortedRecords = remember(records) { records.sortedByDescending { it.savedAt } }
 
+    CompositionLocalProvider(LocalMochiContentMaxWidth provides Dp.Infinity) {
     MochiLazyCompactTitleScaffold(
         title = "下载",
     ) {
@@ -92,7 +106,7 @@ fun DownloadsScreen(
             item(key = "empty") {
                 EmptyBox(
                     title = "还没有下载的漫画",
-                    message = "在作品详情页点击“下载全部”，下载完成后即可离线阅读",
+                    message = "在作品详情页点击“选择章节下载”，下载完成后即可离线阅读",
                 )
             }
         } else if (records.isNotEmpty()) {
@@ -105,25 +119,37 @@ fun DownloadsScreen(
                     )
                 }
             }
-            records.sortedByDescending { it.savedAt }.forEach { record ->
-                item(key = "record_${record.albumId}") {
-                    DownloadRecordCard(
-                        record = record,
-                        coverPath = covers[record.albumId],
-                        onRead = { onRead(record) },
-                        onDelete = { pendingDelete = record },
-                    )
+            sortedRecords.chunked(columns).forEach { row ->
+                item(key = "record_row_${row.first().albumId}") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 5.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        row.forEach { record ->
+                            key(record.albumId) {
+                                DownloadRecordCard(
+                                    record = record,
+                                    coverPath = covers[record.albumId],
+                                    onRead = { onRead(record) },
+                                    onDelete = { pendingDelete = record },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
                 }
             }
         }
 
         item(key = "bottom_space") { Spacer(Modifier.height(24.dp)) }
     }
+    }
 
     val deleting = pendingDelete
     MochiDialog(
         visible = deleting != null,
-        onDismissRequest = { pendingDelete = null },
+        onDismiss = { pendingDelete = null },
         title = "删除下载",
         message = deleting?.let { "将删除《${it.title}》的全部本地图片，删除后无法恢复。" } ?: "",
         actions = persistentListOf(
@@ -202,8 +228,9 @@ private fun DownloadRecordCard(
     coverPath: String?,
     onRead: () -> Unit,
     onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    GroupedCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 5.dp)) {
+    GroupedCard(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CoverImage(
                 albumId = record.albumId,

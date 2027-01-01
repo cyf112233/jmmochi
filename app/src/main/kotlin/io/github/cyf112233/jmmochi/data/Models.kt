@@ -111,7 +111,7 @@ fun DownloadRecord.toPhotoDetail(chapterId: String): PhotoDetail? {
         albumTitle = title,
         index = chapter.index,
         pageCount = chapter.pageCount,
-        chapters = chapters.mapIndexed { i, c -> Chapter(id = c.id, title = c.title, index = i, sort = "") },
+        chapters = chapters.map { c -> Chapter(id = c.id, title = c.title, index = c.index, sort = "") },
     )
 }
 

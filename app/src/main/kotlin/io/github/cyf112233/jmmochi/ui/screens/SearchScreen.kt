@@ -9,9 +9,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.cyf112233.jmmochi.ui.AppUiState
 import io.github.cyf112233.jmmochi.ui.EmptyBox
@@ -19,6 +21,7 @@ import io.github.cyf112233.jmmochi.ui.ErrorBox
 import io.github.cyf112233.jmmochi.ui.LoadMoreFooter
 import io.github.cyf112233.jmmochi.ui.LoadingBox
 import io.github.cyf112233.jmmochi.ui.albumGrid
+import io.github.cyf112233.jmmochi.ui.rememberAdaptiveColumns
 import ui.feice.mochi.basic.MochiChip
 import ui.feice.mochi.basic.MochiIconButton
 import ui.feice.mochi.basic.MochiTextField
@@ -27,6 +30,7 @@ import ui.feice.mochi.basic.MochiButtonStyle
 import ui.feice.mochi.basic.Text
 import ui.feice.mochi.icons.MochiLucideIcon
 import ui.feice.mochi.navigation.MochiLazyCompactTitleScaffold
+import ui.feice.mochi.theme.LocalMochiContentMaxWidth
 import ui.feice.mochi.theme.MochiTheme
 
 private data class SearchOrder(val key: String, val label: String)
@@ -44,7 +48,9 @@ fun SearchScreen(
 ) {
     val focusManager = LocalFocusManager.current
     val search = state.search
+    val columns = rememberAdaptiveColumns(minItemWidth = 160.dp)
 
+    CompositionLocalProvider(LocalMochiContentMaxWidth provides Dp.Infinity) {
     MochiLazyCompactTitleScaffold(
         title = "搜索",
         subtitle = "作品名、作者或标签",
@@ -130,6 +136,7 @@ fun SearchScreen(
                     items = search.items,
                     covers = search.covers,
                     keyPrefix = "search",
+                    columns = columns,
                     onOpenAlbum = onOpenAlbum,
                     onRequestCover = { state.requestSearchCover(it) },
                 )
@@ -143,5 +150,6 @@ fun SearchScreen(
                 }
             }
         }
+    }
     }
 }
